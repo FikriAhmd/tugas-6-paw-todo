@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manajer Tugas Kuliah</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="header-title">Manajer Tugas Kuliah</h1>
+            <p class="header-subtitle">
+              Kelola jadwal, prioritas, dan progres tugas perkuliahan secara terstruktur.
+            </p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="version-badge" id="header-version">v1.0.0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Ringkasan Statistik Tugas -->
+      <section class="stats-grid" aria-label="Ringkasan Statistik Tugas">
+        <article class="stat-card">
+          <span class="stat-label">Total Tugas</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+        </article>
+        <article class="stat-card stat-card--pending">
+          <span class="stat-label">Belum Selesai</span>
+          <strong class="stat-value" id="stat-pending">0</strong>
+        </article>
+        <article class="stat-card stat-card--done">
+          <span class="stat-label">Selesai</span>
+          <strong class="stat-value" id="stat-done">0</strong>
+        </article>
+      </section>
+
+      <!-- Ruang Kerja Utama: Form & Daftar Tugas -->
+      <section class="workspace-grid" aria-label="Pengelolaan Tugas Kuliah">
+        <!-- Panel Form Tambah / Edit Tugas -->
+        <aside class="card form-card" aria-labelledby="form-heading">
+          <div class="card-header">
+            <h2 id="form-heading">Tambah Tugas Baru</h2>
+            <p id="form-mode-hint" class="form-hint hidden">
+              Mode ubah aktif. Perbarui data tugas atau klik Batal Edit.
+            </p>
+          </div>
+
+          <form id="task-form" class="task-form" novalidate>
+            <div class="form-group">
+              <label for="input-matkul">Mata Kuliah</label>
+              <input
+                type="text"
+                id="input-matkul"
+                name="mataKuliah"
+                placeholder="Contoh: Pemrograman Web"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="input-judul">Judul Tugas</label>
+              <input
+                type="text"
+                id="input-judul"
+                name="judulTugas"
+                placeholder="Contoh: Membuat Aplikasi CRUD TypeScript"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="input-deadline">Deadline</label>
+                <input
+                  type="date"
+                  id="input-deadline"
+                  name="deadline"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="input-prioritas">Prioritas</label>
+                <select id="input-prioritas" name="prioritas">
+                  <option value="Rendah">Rendah</option>
+                  <option value="Sedang" selected>Sedang</option>
+                  <option value="Tinggi">Tinggi</option>
+                </select>
+              </div>
+            </div>
+
+            <p id="form-error" class="form-error hidden" role="alert"></p>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-submit" class="btn btn-primary">
+                Tambah Tugas
+              </button>
+              <button type="button" id="btn-cancel-edit" class="btn btn-secondary hidden">
+                Batal Edit
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Panel Daftar Tugas -->
+        <section class="card list-card" aria-labelledby="list-heading">
+          <div class="list-header">
+            <div class="list-title-wrap">
+              <h2 id="list-heading">Daftar Tugas Kuliah</h2>
+              <span id="list-count" class="count-pill">0 tugas</span>
+            </div>
+          </div>
+
+          <div class="toolbar" aria-label="Pencarian dan Filter Tugas">
+            <div class="search-wrap">
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Cari mata kuliah atau judul tugas..."
+                aria-label="Cari mata kuliah atau judul tugas"
+              />
+            </div>
+            <div class="filter-wrap">
+              <select id="filter-status" aria-label="Filter status tugas">
+                <option value="Semua">Semua Status</option>
+                <option value="Belum Selesai">Belum Selesai</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+              <select id="filter-prioritas" aria-label="Filter prioritas tugas">
+                <option value="Semua">Semua Prioritas</option>
+                <option value="Tinggi">Prioritas Tinggi</option>
+                <option value="Sedang">Prioritas Sedang</option>
+                <option value="Rendah">Prioritas Rendah</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="task-list" class="task-list" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- Dokumentasi Teknis Aplikasi -->
+      <section id="dokumentasi-teknis" class="docs-section" aria-labelledby="docs-heading">
+        <div class="docs-header">
+          <span class="docs-eyebrow">Ringkasan Arsitektur &amp; Alur Kerja</span>
+          <h2 id="docs-heading">Dokumentasi Teknis</h2>
+          <p>
+            Penjelasan singkat mengenai teknologi, alur kolaborasi, dan praktik keamanan yang diterapkan pada aplikasi ini.
+          </p>
+        </div>
+
+        <div class="docs-grid">
+          <article class="doc-card">
+            <div class="doc-badge">01 &bull; Kontrol Versi</div>
+            <h3>Penggunaan Git &amp; GitHub</h3>
+            <p>
+              <strong>Repository</strong> berfungsi sebagai ruang penyimpanan proyek beserta seluruh riwayat perubahannya. Setiap perubahan dicatat melalui <strong>commit</strong> yang terstruktur, sementara pengembangan fitur baru diisolasi menggunakan <strong>branch</strong> agar cabang utama tetap stabil.
+            </p>
+            <p>
+              Ketika fitur selesai, cabang digabungkan kembali melalui proses <strong>merge</strong>. Jika terdapat perubahan yang bertabrakan pada baris kode yang sama, dilakukan <strong>conflict resolution</strong> secara manual sebelum penggabungan disetujui melalui mekanisme <strong>Pull Request</strong> untuk peninjauan kode di GitHub.
+            </p>
+          </article>
+
+          <article class="doc-card">
+            <div class="doc-badge">02 &bull; Paket &amp; Build Tool</div>
+            <h3>Penggunaan npm &amp; Vite</h3>
+            <p>
+              Berkas <code>package.json</code> berperan sebagai pusat konfigurasi proyek Node.js yang mendefinisikan identitas proyek, daftar perintah otomatis (<strong>scripts</strong> seperti <code>dev</code>, <code>build</code>, dan <code>preview</code>), serta pencatatan pustaka pada <strong>dependencies</strong> dan <strong>devDependencies</strong>.
+            </p>
+            <p>
+              <strong>Vite</strong> bekerja sebagai <em>development server</em> berkecepatan tinggi berbasis ES Modules saat pengembangan, sekaligus bertindak sebagai <strong>bundler</strong> modern yang mengoptimalkan dan menggabungkan berkas TypeScript, CSS, serta aset statis untuk produksi.
+            </p>
+          </article>
+
+          <article class="doc-card">
+            <div class="doc-badge">03 &bull; Keamanan Tipe</div>
+            <h3>Penerapan TypeScript</h3>
+            <p>
+              TypeScript menerapkan <strong>tipe data statis</strong> melalui <em>primitive types</em> (<code>string</code>, <code>number</code>, <code>boolean</code>), <em>type alias</em>, <em>union type</em>, <em>interface</em>, <em>array</em> bertipe, hingga fungsi <em>generics</em> agar struktur data tugas konsisten dan bebas galat tipe.
+            </p>
+            <p>
+              Karena peramban hanya memahami JavaScript, <strong>compiler/transpiler</strong> TypeScript (<code>tsc</code>) memeriksa validitas tipe saat kompilasi lalu mengubah kode <code>.ts</code> menjadi kode JavaScript standar yang kompatibel dengan peramban.
+            </p>
+          </article>
+
+          <article class="doc-card">
+            <div class="doc-badge">04 &bull; Konfigurasi &amp; Keamanan</div>
+            <h3>Penggunaan Environment Variables</h3>
+            <p>
+              Berkas <code>.env</code> menyimpan konfigurasi lingkungan lokal (seperti judul dan versi aplikasi) yang dikecualikan oleh <code>.gitignore</code> agar tidak ikut terunggah ke repositori publik. Berkas <code>.env.example</code> disediakan sebagai templat nama variabel tanpa nilai sensitif.
+            </p>
+            <p>
+              Di Vite, hanya variabel berawalan <code>VITE_</code> yang dapat dibaca oleh kode <em>frontend</em>. Untuk menjaga <strong>keamanan API key</strong>, kredensial rahasia tidak pernah diakses, dicatat ke konsol, maupun ditampilkan pada antarmuka klien karena seluruh kode bundel klien dapat diinspeksi oleh pengguna.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-brand">
+          <strong id="footer-title">Manajer Tugas Kuliah</strong>
+          <span class="footer-dot" aria-hidden="true">&bull;</span>
+          <span>Versi <span id="footer-version">1.0.0</span></span>
+        </p>
+        <p class="footer-note">
+          Dibangun dengan TypeScript murni, CSS responsif, dan penyimpanan lokal peramban.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
